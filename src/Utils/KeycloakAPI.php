@@ -46,7 +46,7 @@
 
             $response = Curl::post("$keycloak->host/realms/$keycloak->realmId/protocol/openid-connect/token", [
                 "Content-Type" => "application/x-www-form-urlencoded"
-            ], $request);
+            ], $request, $keycloak->verify);
 
             if (isset($response->body->error)) {
                 throw new CurlException($response->body->error . ": " . $response->body->error_description);
@@ -75,7 +75,7 @@
                 'client_secret' => $keycloak->apiClientSecret,
                 'username'      => $keycloak->apiUsername,
                 'password'      => $keycloak->apiPassword
-            ]);
+            ], $keycloak->verify);
 
             if (isset($response->body->error)) {
                 throw new CurlException($response->body->error . ": " . $response->body->error_description);
@@ -125,7 +125,7 @@
             $response = Curl::post("$keycloak->host/auth/admin/realms/$keycloak->realmId/users", [
                 "Content-Type"  => "application/json",
                 "Authorization" => "Bearer " . $keycloak->apiAccessToken->bearer
-            ], json_encode($request));
+            ], json_encode($request), $keycloak->verify);
 
             if ($response->code == 201) {
                 return true;
@@ -148,7 +148,7 @@
                 urlencode($email), [
                 "Content-Type"  => "application/json",
                 "Authorization" => "Bearer " . $keycloak->apiAccessToken->bearer
-            ]);
+            ], $keycloak->verify);
 
             if ($response->code == 200) {
                 foreach ($response->body as $user) {
@@ -180,7 +180,7 @@
                 'client_id'     => $keycloak->clientId,
                 'client_secret' => $keycloak->clientSecret,
                 'redirect_uri'  => $keycloak->redirectUri
-            ]);
+            ], $keycloak->verify);
 
             if (isset($response->body->error)) {
                 throw new CurlException($response->body->error . ": " . $response->body->error_description ??
@@ -213,7 +213,7 @@
 
             $response = Curl::post("$keycloak->host/realms/$keycloak->realmId/protocol/openid-connect/logout", [
                 "Content-Type" => "application/x-www-form-urlencoded"
-            ], $data);
+            ], $data, $keycloak->verify);
 
             if ($response->code == 200 || $response->code == 204) {
                 return true;
@@ -232,7 +232,7 @@
             $response = Curl::get("$keycloak->host/auth/admin/realms/$keycloak->realmId/users?email=" .
                 urlencode($email), [
                 "Authorization" => "Bearer " . $keycloak->apiAccessToken->bearer
-            ]);
+            ], $keycloak->verify);
 
             if (is_array($response->body)) {
                 foreach ($response->body as $user) {
@@ -251,7 +251,7 @@
             $response = Curl::get("$keycloak->host/auth/admin/realms/$keycloak->realmId/users?email=" .
                 urlencode($email), [
                 "Authorization" => "Bearer " . $keycloak->apiAccessToken->bearer
-            ]);
+            ], $keycloak->verify);
 
             return (isset($response->body[0]->username) && isset($response->body[0]->email) &&
                 ($email == $response->body[0]->email)) ? $response->body[0]->username : null;
@@ -279,7 +279,7 @@
                     "temporary" => $temporary,
                     "type"      => "password",
                     "value"     => $password
-                ]));
+                ]), $keycloak->verify);
 
             if ($response->code == 204) {
                 return true;
@@ -319,7 +319,7 @@
                 "username"      => $username,
                 "password"      => $password,
                 "scope"         => "openid"
-            ]);
+            ], $keycloak->verify);
 
             if ($response->code == 200) {
                 $response = new AuthorizationResponse($response->body);
@@ -355,7 +355,7 @@
                     'token'         => $token,
                     'client_id'     => $keycloak->clientId,
                     'client_secret' => $keycloak->clientSecret
-                ]);
+                ], $keycloak->verify);
 
             if ($response->code == 200) {
                 if (isset($response->body->active)) {

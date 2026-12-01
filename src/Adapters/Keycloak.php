@@ -24,6 +24,7 @@
      * @property-read RefreshToken $refreshToken;
      * @property-read string       $loginUrl
      * @property-read string|null  $clientSecret
+     * @property-read bool         $verify
      */
     class Keycloak
     {
@@ -34,6 +35,9 @@
 
         /** @var string|null */
         protected $clientSecret;
+
+        /** @var bool */
+        protected $verify = true;
 
         public $redirectUri;
 
@@ -64,6 +68,9 @@
             if (isset($parameters["clientSecret"])) {
                 $this->clientSecret = $parameters["clientSecret"];
             }
+
+            // only an explicit false turns TLS verification off
+            $this->verify = ($parameters["verify"] ?? true) !== false;
         }
 
         /**
@@ -167,5 +174,13 @@
         public function getClientSecret(): ?string
         {
             return $this->clientSecret;
+        }
+
+        /**
+         * @return bool
+         */
+        public function getVerify(): bool
+        {
+            return $this->verify;
         }
     }
