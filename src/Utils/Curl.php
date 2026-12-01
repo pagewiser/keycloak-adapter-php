@@ -133,13 +133,15 @@
             return new Response($httpcode, json_decode($response), $error);
         }
 
-        private static function init(string $url, bool $verify): \CurlHandle|false
+        private static function init(string $url, bool $verify): \CurlHandle
         {
             $ch = curl_init($url);
-            if (!$verify) {
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+            if ($ch === false) {
+                throw new CurlException("Curl Error: failed to initialize handle for URL: $url");
             }
+
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verify);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0);
 
             return $ch;
         }
