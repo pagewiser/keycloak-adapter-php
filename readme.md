@@ -23,6 +23,18 @@ services:
     - Ataccama\Adapters\Keycloak(%keycloak%)
 ```
 
+### Self-signed certificates
+
+TLS certificate verification is on by default. For local development against a Keycloak with a self-signed certificate it can be turned off:
+
+```
+parameters:
+    keycloak:
+        verify: false
+```
+
+This applies to every request the adapter makes. Never use it in production: client secrets and passwords can then be intercepted.
+
 ## Use
 Create new class and extend class Ataccama\Auth, then you MUST implement all missing methods with your own logic.
 

@@ -16,12 +16,13 @@
          * @param string $url
          * @param array  $headers
          * @param mixed  $parameters
+         * @param bool   $verify false disables TLS certificate verification
          * @return Response
          * @throws CurlException
          */
-        public static function post(string $url, array $headers = [], $parameters = null): Response
+        public static function post(string $url, array $headers = [], $parameters = null, bool $verify = true): Response
         {
-            $ch = curl_init($url);
+            $ch = self::init($url, $verify);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
             if (!empty($parameters)) {
@@ -59,12 +60,13 @@
          * @param string $url
          * @param array  $headers
          * @param null   $parameters
+         * @param bool   $verify false disables TLS certificate verification
          * @return Response
          * @throws CurlException
          */
-        public static function put(string $url, array $headers = [], $parameters = null): Response
+        public static function put(string $url, array $headers = [], $parameters = null, bool $verify = true): Response
         {
-            $ch = curl_init($url);
+            $ch = self::init($url, $verify);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
             if (!empty($parameters)) {
@@ -101,12 +103,13 @@
         /**
          * @param string $url
          * @param array  $headers
+         * @param bool   $verify false disables TLS certificate verification
          * @return Response
          * @throws CurlException
          */
-        public static function get(string $url, array $headers = []): Response
+        public static function get(string $url, array $headers = [], bool $verify = true): Response
         {
-            $ch = curl_init($url);
+            $ch = self::init($url, $verify);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
             if (!empty($headers)) {
@@ -128,5 +131,16 @@
             $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
             return new Response($httpcode, json_decode($response), $error);
+        }
+
+        private static function init(string $url, bool $verify): \CurlHandle|false
+        {
+            $ch = curl_init($url);
+            if (!$verify) {
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+            }
+
+            return $ch;
         }
     }
